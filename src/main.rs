@@ -3,6 +3,7 @@
 mod app;
 mod i18n;
 mod record;
+mod records;
 mod timer;
 
 const SEGMENT7_FONT: &[u8] = include_bytes!("../resources/fonts/Segment7Standard.otf");
