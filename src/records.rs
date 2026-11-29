@@ -118,7 +118,7 @@ impl Records {
     pub fn latest(&self, event_id: &str, n: u32) -> Result<Vec<Solve>> {
         let mut stmt = self.conn.prepare(
             "SELECT id, event_id, time_ms, scramble, penalty_ms, comment, solved_at
-             FROM solves WHERE event_id = ?1 ORDER BY solved_at DESC LIMIT ?2",
+             FROM solves WHERE event_id = ?1 ORDER BY solved_at DESC, id DESC LIMIT ?2",
         )?;
         let rows = stmt.query_map(params![event_id, n], |row| {
             Ok(Solve {
@@ -137,5 +137,9 @@ impl Records {
     pub fn average(&self, event_id: &str, ao: u32) -> Result<Average> {
         let solves = self.latest(event_id, ao)?;
         Ok(calc_average(&solves, ao))
+    }
+
+    pub(crate) fn conn_mut(&mut self) -> &mut Connection {
+        &mut self.conn
     }
 }

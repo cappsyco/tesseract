@@ -129,8 +129,9 @@ impl cosmic::Application for AppModel {
         let data_dir = directories::ProjectDirs::from("uk.co", "cappsy", "Tesseract-timer")
             .expect("could not determine data directory");
         std::fs::create_dir_all(data_dir.data_dir()).expect("failed to create data directory");
-        let records = Records::open(&data_dir.data_dir().join("records.db"))
+        let mut records = Records::open(&data_dir.data_dir().join("records.db"))
             .expect("failed to open records database");
+        crate::migrate_v1_to_v2::run(&mut records);
 
         let app_theme = config.get::<AppTheme>("app_theme").unwrap_or_default();
         let timer_font = config.get::<TimerFont>("timer_font").unwrap_or_default();
