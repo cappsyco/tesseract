@@ -4757,6 +4757,7 @@ dependencies = [
  "open",
  "rand 0.10.2",
  "regex",
+ "ron",
  "rusqlite",
  "rust-embed",
  "serde",

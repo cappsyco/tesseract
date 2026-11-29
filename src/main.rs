@@ -3,6 +3,7 @@
 mod app;
 mod cube;
 mod i18n;
+mod migrate_v1_to_v2;
 mod records;
 mod timer;
 

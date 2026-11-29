@@ -129,8 +129,9 @@ impl cosmic::Application for AppModel {
         let data_dir = directories::ProjectDirs::from("uk.co", "cappsy", "Tesseract-timer")
             .expect("could not determine data directory");
         std::fs::create_dir_all(data_dir.data_dir()).expect("failed to create data directory");
-        let records = Records::open(&data_dir.data_dir().join("records.db"))
+        let mut records = Records::open(&data_dir.data_dir().join("records.db"))
             .expect("failed to open records database");
+        crate::migrate_v1_to_v2::run(&mut records);
 
         let app_theme = config.get::<AppTheme>("app_theme").unwrap_or_default();
         let timer_font = config.get::<TimerFont>("timer_font").unwrap_or_default();
@@ -508,19 +509,23 @@ impl cosmic::Application for AppModel {
             Message::KeyPressed(key) => {
                 if self.is_bound_key("cancel", &key) {
                     self.cancel_timer();
-                } else if self.is_bound_key("dnf", &key) {
+                } else if self.is_bound_key("dnf", &key) && self.timer.status == Status::Stopped
+                {
                     self.set_last_solve_penalty(-1);
-                } else if self.is_bound_key("normal", &key) {
+                } else if self.is_bound_key("normal", &key) && self.timer.status == Status::Stopped
+                {
                     self.set_last_solve_penalty(0);
                 } else if self.is_bound_key("start_stop", &key) {
                     self.space_pressed = true;
                     if self.timer.status == Status::Running {
                         self.timer.time = self.stopwatch.elapsed().as_millis() as u32;
-                        let _ = self.records.log(
+                        if let Err(err) = self.records.log(
                             self.current_cube.config_key(),
                             self.timer.time as i64,
                             &self.current_scramble.join(" "),
-                        );
+                        ) {
+                            tracing::error!("Failed to save solve: {err}");
+                        }
                         self.timer.status = Status::Stopped;
                         self.refresh_stats();
                         self.rescramble();
@@ -566,13 +571,17 @@ impl cosmic::Application for AppModel {
                 self.rescramble();
             }
             Message::RemoveSolve(id) => {
-                let _ = self.records.delete(id);
+                if let Err(err) = self.records.delete(id) {
+                    tracing::error!("Failed to delete solve: {err}");
+                }
                 self.refresh_stats();
                 self.dialog_pages.pop_front();
             }
 
             Message::RemoveAllSolves => {
-                let _ = self.records.delete_all(self.current_cube.config_key());
+                if let Err(err) = self.records.delete_all(self.current_cube.config_key()) {
+                    tracing::error!("Failed to delete all solves: {err}");
+                }
                 self.refresh_stats();
                 self.dialog_pages.pop_front();
             }
@@ -635,7 +644,9 @@ impl AppModel {
 
     fn set_last_solve_penalty(&mut self, penalty_ms: i64) {
         if let Some(last) = self.solves.first() {
-            let _ = self.records.set_penalty(last.id, penalty_ms);
+            if let Err(err) = self.records.set_penalty(last.id, penalty_ms) {
+                tracing::error!("Failed to set penalty: {err}");
+            }
             self.refresh_stats();
         }
     }
