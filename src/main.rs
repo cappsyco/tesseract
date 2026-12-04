@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0
 
 mod app;
+mod cube;
 mod i18n;
-mod record;
+mod migrate_v1_to_v2;
+mod records;
 mod timer;
 
 const SEGMENT7_FONT: &[u8] = include_bytes!("../resources/fonts/Segment7Standard.otf");
