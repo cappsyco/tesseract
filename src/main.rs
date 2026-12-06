@@ -5,7 +5,7 @@ mod i18n;
 mod record;
 mod timer;
 
-const SEGMENT7_FONT: &[u8] = include_bytes!("../resources/fonts/Segment7Standard.otf");
+const DSEG7_FONT: &[u8] = include_bytes!("../resources/fonts/DSEG7-Classic/DSEG7Classic-Bold.ttf");
 
 fn main() -> cosmic::iced::Result {
     let requested_languages = i18n_embed::DesktopLanguageRequester::requested_languages();
@@ -14,7 +14,7 @@ fn main() -> cosmic::iced::Result {
     cosmic::iced::advanced::graphics::text::font_system()
         .write()
         .unwrap()
-        .load_font(std::borrow::Cow::Borrowed(SEGMENT7_FONT));
+        .load_font(std::borrow::Cow::Borrowed(DSEG7_FONT));
 
     let settings = cosmic::app::Settings::default().size_limits(
         cosmic::iced::Limits::NONE
