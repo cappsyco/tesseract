@@ -628,7 +628,7 @@ impl AppModel {
         let theme_labels = vec![fl!("theme-system"), fl!("theme-dark"), fl!("theme-light")];
         let selected = AppTheme::ALL.iter().position(|t| *t == self.app_theme);
 
-        let timer_font_labels = vec![fl!("timer-font-default"), String::from("Segment7")];
+        let timer_font_labels = vec![fl!("timer-font-default"), String::from("DSEG7 Bold")];
         let timer_font_selected = TimerFont::ALL.iter().position(|f| *f == self.timer_font);
 
         settings::view_column(vec![
@@ -695,18 +695,18 @@ impl AppTheme {
 pub enum TimerFont {
     #[default]
     Default,
-    Segment7,
+    DSEG7,
 }
 
 impl TimerFont {
-    pub const ALL: [TimerFont; 2] = [TimerFont::Default, TimerFont::Segment7];
+    pub const ALL: [TimerFont; 2] = [TimerFont::Default, TimerFont::DSEG7];
 
     pub fn font(self) -> Option<cosmic::iced::Font> {
         match self {
             TimerFont::Default => None,
-            TimerFont::Segment7 => Some(cosmic::iced::Font {
-                weight: cosmic::iced::font::Weight::Semibold,
-                ..cosmic::iced::Font::with_name("Segment7")
+            TimerFont::DSEG7 => Some(cosmic::iced::Font {
+                weight: cosmic::iced::font::Weight::Bold,
+                ..cosmic::iced::Font::with_name("DSEG7 Classic")
             }),
         }
     }
