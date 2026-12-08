@@ -2,7 +2,7 @@
 
 use crate::fl;
 use crate::record::{Cube, Record, Solve};
-use crate::timer::{Status, Timer, format_from_ms};
+use crate::timer::{Status, Timer};
 use cosmic::app::context_drawer::{self, ContextDrawer};
 use cosmic::cosmic_config::{Config, ConfigGet, ConfigSet};
 use cosmic::iced::{self, Alignment, Border, Event, Length, Subscription, event, keyboard, time};
@@ -12,7 +12,9 @@ use cosmic::widget::{
 };
 use cube_scrambler::generate_scramble;
 use hrsw::Stopwatch;
+use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, VecDeque};
+use std::sync::Arc;
 use std::time::Duration;
 use tracing;
 
@@ -33,6 +35,7 @@ pub struct AppModel {
     state: Config,
     dialog_pages: VecDeque<DialogPage>,
     space_pressed: bool,
+    keybinds: HashMap<String, String>,
     current_cube: Cube,
     cube_options: Vec<Cube>,
     cube_options_labels: Vec<String>,
@@ -41,15 +44,19 @@ pub struct AppModel {
     record: Record,
     stopwatch: Stopwatch,
     about_page: About,
+    app_theme: AppTheme,
+    timer_font: TimerFont,
 }
 
 #[derive(Debug, Clone)]
 pub enum Message {
     ToggleContextPage(ContextPage),
+    AppThemeChange(usize),
+    TimerFontChange(usize),
     Rescramble,
     TimerTick,
-    SpacePressed,
-    SpaceReleased,
+    KeyPressed(String),
+    KeyReleased(String),
     SpaceHeld,
     OpenUrl(String),
     CubeUpdate(usize),
@@ -83,6 +90,19 @@ impl cosmic::Application for AppModel {
         let config = cosmic::cosmic_config::Config::new(Self::APP_ID, 1).unwrap();
         let state = cosmic::cosmic_config::Config::new_state(Self::APP_ID, 1).unwrap();
 
+        // keybinds — action -> key map, loaded from config (or defaults if not present)
+        // TODO: merge with defaults instead of replacing — new actions won't show up for existing users otherwise
+        let keybinds = config
+            .get::<HashMap<String, String>>("keybinds")
+            .unwrap_or_else(|_| {
+                let mut defaults = HashMap::new();
+                defaults.insert("start_stop".to_string(), " ".to_string());
+                defaults.insert("cancel".to_string(), "Escape".to_string());
+                defaults.insert("dnf".to_string(), "3".to_string());
+                defaults.insert("normal".to_string(), "1".to_string());
+                defaults
+            });
+
         // cube values
         let current_cube = state.get::<Cube>("current_cube").unwrap_or_default();
         let cube_options = vec![
@@ -100,6 +120,14 @@ impl cosmic::Application for AppModel {
             .get::<Record>(current_cube.config_key())
             .unwrap_or_default();
 
+        let app_theme = config.get::<AppTheme>("app_theme").unwrap_or_default();
+        let timer_font = config.get::<TimerFont>("timer_font").unwrap_or_default();
+
+        let mut timer = Timer::default();
+        if let Some(last_solve) = record.solves.first() {
+            timer.time = last_solve.time;
+        }
+
         let mut app = AppModel {
             core,
             context_page: ContextPage::default(),
@@ -113,14 +141,20 @@ impl cosmic::Application for AppModel {
             cube_options_labels,
             current_scramble: generate_scramble(None, Some(current_cube.as_string()))
                 .unwrap_or_default(),
-            timer: Timer::default(),
+            timer,
             space_pressed: false,
+            keybinds,
             record,
             stopwatch: Stopwatch::new(),
             about_page: build_about(),
+            app_theme,
+            timer_font,
         };
 
-        let command = app.update_title();
+        let command = Task::batch(vec![
+            app.update_title(),
+            cosmic::command::set_theme(app.app_theme.theme()),
+        ]);
 
         (app, command)
     }
@@ -130,11 +164,22 @@ impl cosmic::Application for AppModel {
             menu::root(fl!("view")).apply(Element::from),
             menu::items(
                 &self.key_binds,
-                vec![menu::Item::Button(fl!("about"), None, MenuAction::About)],
+                vec![
+                    menu::Item::Button(fl!("settings"), None, MenuAction::Settings),
+                    menu::Item::Button(fl!("about"), None, MenuAction::About),
+                ],
             ),
         )]);
 
         vec![menu_bar.into()]
+    }
+
+    fn header_end(&self) -> Vec<Element<'_, Self::Message>> {
+        vec![
+            widget::button::icon(widget::icon::from_name("preferences-system-symbolic"))
+                .on_press(Message::ToggleContextPage(ContextPage::Settings))
+                .into(),
+        ]
     }
 
     fn context_drawer(&self) -> Option<context_drawer::ContextDrawer<'_, Self::Message>> {
@@ -147,6 +192,14 @@ impl cosmic::Application for AppModel {
                 title: Some(fl!("about").into()),
                 content: about(&self.about_page, |s| Message::OpenUrl(s.to_string())),
                 on_close: Message::ToggleContextPage(ContextPage::About),
+                header: None,
+                actions: None,
+                footer: None,
+            }),
+            ContextPage::Settings => Some(ContextDrawer {
+                title: Some(fl!("settings").into()),
+                content: self.settings_view(),
+                on_close: Message::ToggleContextPage(ContextPage::Settings),
                 header: None,
                 actions: None,
                 footer: None,
@@ -200,6 +253,14 @@ impl cosmic::Application for AppModel {
             ));
 
         // Timer
+        let mut timer_text = widget::text::text(self.timer.display())
+            .size(140)
+            .width(Length::Fill)
+            .align_x(Alignment::Center)
+            .shaping(cosmic::iced::advanced::text::Shaping::Advanced);
+        if let Some(font) = self.timer_font.font() {
+            timer_text = timer_text.font(font);
+        }
         let timer_status = self.timer.status.clone();
         let divider_color = match timer_status {
             Status::Hold => active_theme.cosmic().destructive_color(),
@@ -209,12 +270,7 @@ impl cosmic::Application for AppModel {
         page_content = page_content
             .push(Space::new().height(padding))
             .push(widget::divider::horizontal::default())
-            .push(
-                widget::text::text(self.timer.display())
-                    .size(140)
-                    .width(Length::Fill)
-                    .align_x(Alignment::Center),
-            )
+            .push(timer_text)
             .push(
                 container("")
                     .height(13)
@@ -251,19 +307,9 @@ impl cosmic::Application for AppModel {
             let ao5_label: String = String::from("AO5: ");
             let ao12_label: String = String::from("AO12: ");
             let ao100_label: String = String::from("AO100: ");
-            let ao5_time = match self.record.ao5 {
-                Some(ms) => format_from_ms(ms),
-                _ => String::from("N/A"),
-            };
-            let ao12_time = match self.record.ao12 {
-                Some(ms) => format_from_ms(ms),
-                _ => String::from("N/A"),
-            };
-            let ao100_time = match self.record.ao100 {
-                Some(ms) => format_from_ms(ms),
-                _ => String::from("N/A"),
-            };
-
+            let ao5_time = self.record.ao5.to_display();
+            let ao12_time = self.record.ao12.to_display();
+            let ao100_time = self.record.ao100.to_display();
             // Averages
             solve_list = solve_list.add(
                 widget::row([])
@@ -302,7 +348,7 @@ impl cosmic::Application for AppModel {
                         .push(
                             container(
                                 widget::text::body(format!("{}", solve.scramble.join(" ")))
-                                    .size(16)
+                                    .size(18)
                                     .width(Length::Fill),
                             )
                             .padding(active_theme.cosmic().space_s())
@@ -312,7 +358,14 @@ impl cosmic::Application for AppModel {
                             container(
                                 widget::text::body(format!("{}", solve.time()))
                                     .size(22)
-                                    .align_x(Alignment::Center),
+                                    .align_x(Alignment::Center)
+                                    .class(cosmic::theme::style::Text::Color(
+                                        if solve.time() == "DNF" {
+                                            active_theme.cosmic().control_6().into()
+                                        } else {
+                                            active_theme.cosmic().on_bg_color().into()
+                                        },
+                                    )),
                             )
                             .padding(active_theme.cosmic().space_s()),
                         )
@@ -356,14 +409,12 @@ impl cosmic::Application for AppModel {
     fn subscription(&self) -> Subscription<Self::Message> {
         Subscription::batch(vec![
             event::listen_with(|event, _status, _window_id| match event {
-                Event::Keyboard(keyboard::Event::KeyPressed { key, .. }) => match key.as_ref() {
-                    cosmic::iced::keyboard::Key::Character(" ") => Some(Message::SpacePressed),
-                    _ => None,
-                },
-                Event::Keyboard(keyboard::Event::KeyReleased { key, .. }) => match key.as_ref() {
-                    cosmic::iced::keyboard::Key::Character(" ") => Some(Message::SpaceReleased),
-                    _ => None,
-                },
+                Event::Keyboard(keyboard::Event::KeyPressed { key, .. }) => {
+                    key_to_string(key.as_ref()).map(Message::KeyPressed)
+                }
+                Event::Keyboard(keyboard::Event::KeyReleased { key, .. }) => {
+                    key_to_string(key.as_ref()).map(Message::KeyReleased)
+                }
                 // TODO: Add mouse / touch bindings
                 _ => None,
             }),
@@ -440,34 +491,54 @@ impl cosmic::Application for AppModel {
             Message::TimerTick => {
                 self.timer.time = self.stopwatch.elapsed().as_millis() as u32;
             }
-            Message::SpacePressed => {
-                self.space_pressed = true;
-                if self.timer.status == Status::Running {
-                    self.timer.time = self.stopwatch.elapsed().as_millis() as u32;
-                    let solve = Solve::new(self.timer.time, &self.current_scramble);
-                    self.timer.status = Status::Stopped;
-                    self.record.add_solve(solve);
-                    self.save_record();
-                    self.rescramble();
-                } else if self.timer.status == Status::Stopped {
-                    self.timer.status = Status::Hold;
+            Message::KeyPressed(key) => {
+                if self.is_bound_key("cancel", &key) {
+                    self.cancel_timer();
+                } else if self.is_bound_key("dnf", &key) {
+                    self.set_last_solve_dnf(true);
+                } else if self.is_bound_key("normal", &key) && self.timer.status == Status::Stopped
+                {
+                    self.set_last_solve_dnf(false);
+                } else if self.is_bound_key("start_stop", &key) {
+                    self.space_pressed = true;
+                    if self.timer.status == Status::Running {
+                        self.timer.time = self.stopwatch.elapsed().as_millis() as u32;
+                        let solve = Solve::new(self.timer.time, &self.current_scramble);
+                        self.timer.status = Status::Stopped;
+                        self.record.add_solve(solve);
+                        self.save_record();
+                        self.rescramble();
+                    } else if self.timer.status == Status::Stopped {
+                        self.timer.status = Status::Hold;
+                    }
                 }
             }
-            Message::SpaceReleased => {
-                self.space_pressed = false;
-                if self.timer.status == Status::Ready {
-                    self.timer.time = 0;
-                    self.stopwatch.reset_and_start();
-                    self.timer.status = Status::Running;
-                } else {
-                    self.timer.status = Status::Stopped;
-                    self.stopwatch.stop();
+            Message::KeyReleased(key) => {
+                if self.is_bound_key("start_stop", &key) {
+                    self.space_pressed = false;
+                    if self.timer.status == Status::Ready {
+                        self.timer.time = 0;
+                        self.stopwatch.reset_and_start();
+                        self.timer.status = Status::Running;
+                    } else {
+                        self.timer.status = Status::Stopped;
+                        self.stopwatch.stop();
+                    }
                 }
             }
             Message::SpaceHeld => {
                 if self.timer.status == Status::Hold {
                     self.timer.status = Status::Ready;
                 }
+            }
+            Message::AppThemeChange(index) => {
+                self.app_theme = AppTheme::ALL[index];
+                let _ = self.config.set("app_theme", &self.app_theme);
+                return cosmic::command::set_theme(self.app_theme.theme());
+            }
+            Message::TimerFontChange(index) => {
+                self.timer_font = TimerFont::ALL[index];
+                let _ = self.config.set("timer_font", &self.timer_font);
             }
             Message::CubeUpdate(uid) => {
                 self.current_cube = self.cube_options[uid].clone();
@@ -483,6 +554,7 @@ impl cosmic::Application for AppModel {
             }
             Message::RemoveSolve(uid) => {
                 self.record.solves.remove(uid);
+                self.record.recalc_averages();
                 self.save_record();
                 self.dialog_pages.pop_front();
             }
@@ -526,17 +598,124 @@ impl AppModel {
             .config
             .set(self.current_cube.config_key(), &self.record);
     }
+    fn is_bound_key(&self, action: &str, key: &str) -> bool {
+        self.keybinds.get(action).map(|k| k.as_str()) == Some(key)
+    }
+    fn cancel_timer(&mut self) {
+        match self.timer.status {
+            Status::Hold | Status::Ready => {
+                self.timer.status = Status::Stopped;
+            }
+            Status::Running => {
+                self.stopwatch.stop();
+                self.timer.time = 0;
+                self.timer.status = Status::Stopped;
+            }
+            Status::Stopped => {}
+        }
+    }
+    fn set_last_solve_dnf(&mut self, dnf: bool) {
+        if let Some(last) = self.record.solves.first_mut() {
+            last.dnf = dnf;
+            self.record.recalc_averages();
+            self.save_record();
+        }
+    }
+}
+
+impl AppModel {
+    fn settings_view(&self) -> Element<'_, Message> {
+        let theme_labels = vec![fl!("theme-system"), fl!("theme-dark"), fl!("theme-light")];
+        let selected = AppTheme::ALL.iter().position(|t| *t == self.app_theme);
+
+        let timer_font_labels = vec![fl!("timer-font-default"), String::from("DSEG7 Bold")];
+        let timer_font_selected = TimerFont::ALL.iter().position(|f| *f == self.timer_font);
+
+        settings::view_column(vec![
+            settings::section()
+                .title(fl!("appearance"))
+                .add(settings::item(
+                    fl!("app-theme"),
+                    dropdown(theme_labels, selected, Message::AppThemeChange),
+                ))
+                .into(),
+            settings::section()
+                .title(fl!("timer"))
+                .add(settings::item(
+                    fl!("timer-font"),
+                    dropdown(
+                        timer_font_labels,
+                        timer_font_selected,
+                        Message::TimerFontChange,
+                    ),
+                ))
+                .into(),
+        ])
+        .into()
+    }
 }
 
 #[derive(Copy, Clone, Debug, Default, Eq, PartialEq)]
 pub enum ContextPage {
     #[default]
     About,
+    Settings,
+}
+
+#[derive(Copy, Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+pub enum AppTheme {
+    #[default]
+    System,
+    Dark,
+    Light,
+}
+
+impl AppTheme {
+    pub const ALL: [AppTheme; 3] = [AppTheme::System, AppTheme::Dark, AppTheme::Light];
+
+    pub fn theme(self) -> cosmic::Theme {
+        let mut theme = match self {
+            AppTheme::System => return cosmic::theme::system_preference(),
+            AppTheme::Dark => cosmic::theme::system_dark(),
+            AppTheme::Light => {
+                let theme = cosmic::theme::system_light();
+                if theme.cosmic().is_dark {
+                    cosmic::theme::Theme::system(Arc::new(cosmic::theme::COSMIC_LIGHT.clone()))
+                } else {
+                    theme
+                }
+            }
+        };
+        theme.theme_type.prefer_dark(Some(self == AppTheme::Dark));
+        theme
+    }
+}
+
+#[derive(Copy, Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+pub enum TimerFont {
+    #[default]
+    Default,
+    DSEG7,
+}
+
+impl TimerFont {
+    pub const ALL: [TimerFont; 2] = [TimerFont::Default, TimerFont::DSEG7];
+
+    pub fn font(self) -> Option<cosmic::iced::Font> {
+        match self {
+            TimerFont::Default => None,
+            TimerFont::DSEG7 => Some(cosmic::iced::Font {
+                weight: cosmic::iced::font::Weight::Bold,
+                ..cosmic::iced::Font::with_name("DSEG7 Classic")
+            }),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum MenuAction {
     About,
+    Settings,
 }
 
 impl menu::action::MenuAction for MenuAction {
@@ -545,7 +724,23 @@ impl menu::action::MenuAction for MenuAction {
     fn message(&self) -> Self::Message {
         match self {
             MenuAction::About => Message::ToggleContextPage(ContextPage::About),
+            MenuAction::Settings => Message::ToggleContextPage(ContextPage::Settings),
         }
+    }
+}
+
+fn key_to_string(key: cosmic::iced::keyboard::Key<&str>) -> Option<String> {
+    match key {
+        cosmic::iced::keyboard::Key::Character(s) => Some(s.to_string()),
+        cosmic::iced::keyboard::Key::Named(named) => named_key_to_string(named),
+        _ => None,
+    }
+}
+
+fn named_key_to_string(named: keyboard::key::Named) -> Option<String> {
+    match named {
+        keyboard::key::Named::Escape => Some("Escape".to_string()),
+        _ => None,
     }
 }
 

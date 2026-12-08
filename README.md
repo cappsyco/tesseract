@@ -22,7 +22,7 @@ In order of priority (balance between value and effort):
 - Special indication when you achieve a new PB and highlight it in your record
 - UI enhancements (e.g., scramble image visualization and 'hide timer while solving' option)
 - Inspection time for current puzzles (e.g., 15sec for 3x3x3)+Automatic +2/DNF\*
-- Keybinds (e.g., 'esc' to cancel the timer start, 'e/E' to cycle between events and 'n' to generate the next scramble)
+- More keybinds (e.g., 'e/E' to cycle between events and 'n'/'ctrl'+'r' to generate the next scramble)
 - WCA compliant scrambles
   - Proper support for all WCA events (e.g., dedicated entries with predefined configurations for BLD).
 - Support for missing WCA puzzles (i.e., Megaminx, Pyraminx, Skewb, Square-1, Clock)
@@ -53,6 +53,19 @@ just build-release
 sudo just install
 ```
 
+### Current keybinds
+
+Customizable in `~/.config/cosmic/uk.co.cappsy.Tesseract/v1/keybinds`
+
+```ron
+{
+    "start_stop": " ",
+    "cancel": "Escape",
+    "dnf": "3",
+    "normal": "1",
+}
+```
+
 ## Translators
 
 [Fluent][fluent] is used for localization of the software. Fluent's translation files are found in the [i18n directory](./i18n). New translations may copy the [English (en) localization](./i18n/en) of the project, rename `en` to the desired [ISO 639-1 language code][iso-codes], and then translations can be provided for each [message identifier][fluent-guide]. If no translation is necessary, the message may be omitted.
@@ -63,3 +76,4 @@ sudo just install
 * [fluent](https://projectfluent.org/)
 * [fluent-guide](https://projectfluent.org/fluent/guide/hello.html)
 * [iso-codes](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes)
+* [DSEG7](https://www.keshikan.net/fonts-e.html) - Timer font by Keshikan, licensed under the [SIL Open Font License 1.1](http://scripts.sil.org/OFL)
