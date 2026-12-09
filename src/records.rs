@@ -142,6 +142,14 @@ impl Records {
         rows.collect()
     }
 
+    pub fn personal_best(&self, event_id: &str) -> Result<Option<i64>> {
+        self.conn.query_row(
+            "SELECT MIN(time_ms + penalty_ms) FROM solves WHERE event_id = ?1 AND penalty_ms >= 0",
+            [event_id],
+            |row| row.get(0),
+        )
+    }
+
     pub fn average(&self, event_id: &str, ao: u32) -> Result<Average> {
         let solves = self.latest(event_id, ao)?;
         Ok(calc_average(&solves, ao))

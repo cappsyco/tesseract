@@ -660,6 +660,7 @@ impl AppModel {
     fn refresh_stats(&mut self) {
         let event_id = self.current_cube.config_key();
         self.solves = self.records.latest(event_id, 100).unwrap_or_default();
+        self.pb = self.records.personal_best(event_id).unwrap_or(None);
         self.ao5 = self
             .records
             .average(event_id, 5)
