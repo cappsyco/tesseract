@@ -1,4 +1,4 @@
-use rusqlite::{params, Connection, Result};
+use rusqlite::{Connection, Result, params};
 
 #[derive(Debug, Clone)]
 pub struct Solve {
@@ -46,7 +46,13 @@ pub fn calc_average(recent_solves: &[Solve], ao: u32) -> Average {
     // Map solves to times, converting DNFs to i64::MAX
     let mut times: Vec<i64> = recent_solves
         .iter()
-        .map(|s| if s.penalty_ms < 0 { i64::MAX } else { s.time_ms + s.penalty_ms.max(0) })
+        .map(|s| {
+            if s.penalty_ms < 0 {
+                i64::MAX
+            } else {
+                s.time_ms + s.penalty_ms.max(0)
+            }
+        })
         .collect();
     // Sort: real times first, DNFs last
     times.sort();
@@ -98,12 +104,14 @@ impl Records {
     }
 
     pub fn delete(&self, id: i64) -> Result<()> {
-        self.conn.execute("DELETE FROM solves WHERE id = ?1", [id])?;
+        self.conn
+            .execute("DELETE FROM solves WHERE id = ?1", [id])?;
         Ok(())
     }
 
     pub fn delete_all(&self, event_id: &str) -> Result<()> {
-        self.conn.execute("DELETE FROM solves WHERE event_id = ?1", [event_id])?;
+        self.conn
+            .execute("DELETE FROM solves WHERE event_id = ?1", [event_id])?;
         Ok(())
     }
 

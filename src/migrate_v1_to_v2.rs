@@ -187,7 +187,13 @@ fn insert_all(records: &mut Records, solves: &[PendingSolve]) -> rusqlite::Resul
 
 fn legacy_config_dir() -> Option<PathBuf> {
     let base_dirs = directories::BaseDirs::new()?;
-    Some(base_dirs.config_dir().join("cosmic").join(OLD_APP_ID).join("v1"))
+    Some(
+        base_dirs
+            .config_dir()
+            .join("cosmic")
+            .join(OLD_APP_ID)
+            .join("v1"),
+    )
 }
 
 fn now_unix() -> i64 {

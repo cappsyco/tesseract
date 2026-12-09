@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0
 
-use crate::fl;
 use crate::cube::Cube;
+use crate::fl;
 use crate::records::{self, Records};
 use crate::timer::{Status, Timer};
 use cosmic::app::context_drawer::{self, ContextDrawer};
@@ -390,7 +390,7 @@ impl cosmic::Application for AppModel {
                                 widget::button::icon(
                                     widget::icon::from_name("edit-delete-symbolic").size(100),
                                 )
-                                .on_press(Message::DialogRemoveSolve(solve.id))
+                                .on_press(Message::DialogRemoveSolve(solve.id)),
                             )
                             .padding([
                                 ((active_theme.cosmic().space_s() / 2) + 2),
@@ -509,8 +509,7 @@ impl cosmic::Application for AppModel {
             Message::KeyPressed(key) => {
                 if self.is_bound_key("cancel", &key) {
                     self.cancel_timer();
-                } else if self.is_bound_key("dnf", &key) && self.timer.status == Status::Stopped
-                {
+                } else if self.is_bound_key("dnf", &key) && self.timer.status == Status::Stopped {
                     self.set_last_solve_penalty(-1);
                 } else if self.is_bound_key("normal", &key) && self.timer.status == Status::Stopped
                 {
@@ -563,7 +562,9 @@ impl cosmic::Application for AppModel {
             }
             Message::CubeUpdate(uid) => {
                 self.current_cube = self.cube_options[uid].clone();
-                let _ = self.state.set("current_cube", self.current_cube.config_key());
+                let _ = self
+                    .state
+                    .set("current_cube", self.current_cube.config_key());
                 self.refresh_stats();
                 self.rescramble();
             }
@@ -637,9 +638,18 @@ impl AppModel {
     fn refresh_stats(&mut self) {
         let event_id = self.current_cube.config_key();
         self.solves = self.records.latest(event_id, 100).unwrap_or_default();
-        self.ao5 = self.records.average(event_id, 5).unwrap_or(records::Average::Incomplete);
-        self.ao12 = self.records.average(event_id, 12).unwrap_or(records::Average::Incomplete);
-        self.ao100 = self.records.average(event_id, 100).unwrap_or(records::Average::Incomplete);
+        self.ao5 = self
+            .records
+            .average(event_id, 5)
+            .unwrap_or(records::Average::Incomplete);
+        self.ao12 = self
+            .records
+            .average(event_id, 12)
+            .unwrap_or(records::Average::Incomplete);
+        self.ao100 = self
+            .records
+            .average(event_id, 100)
+            .unwrap_or(records::Average::Incomplete);
     }
 
     fn set_last_solve_penalty(&mut self, penalty_ms: i64) {
