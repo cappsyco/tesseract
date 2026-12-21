@@ -618,6 +618,8 @@ impl cosmic::Application for AppModel {
     }
 }
 
+const PENALTY_STEP_MS: i64 = 2000;
+
 impl AppModel {
     pub fn update_title(&mut self) -> Task<cosmic::Action<Message>> {
         let mut window_title = fl!("app-title");
@@ -678,6 +680,20 @@ impl AppModel {
     fn set_last_solve_penalty(&mut self, penalty_ms: i64) {
         if let Some(last) = self.solves.first() {
             if let Err(err) = self.records.set_penalty(last.id, penalty_ms) {
+                tracing::error!("Failed to set penalty: {err}");
+            }
+            self.refresh_stats();
+        }
+    }
+
+    fn increase_last_solve_penalty(&mut self) {
+        if let Some(last) = self.solves.first() {
+            let next = if last.penalty_ms >= 0 {
+                last.penalty_ms + PENALTY_STEP_MS
+            } else {
+                PENALTY_STEP_MS
+            };
+            if let Err(err) = self.records.set_penalty(last.id, next) {
                 tracing::error!("Failed to set penalty: {err}");
             }
             self.refresh_stats();
