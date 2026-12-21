@@ -62,6 +62,7 @@ Customizable in `~/.config/cosmic/uk.co.cappsy.Tesseract/v1/keybinds`
     "stopwatch.start_stop": " ",
     "stopwatch.cancel": "Escape",
     "penalty.dnf": "3",
+    "penalty.increase": "2",
     "penalty.normal": "1",
 }
 ```

@@ -105,6 +105,7 @@ impl cosmic::Application for AppModel {
                 defaults.insert("stopwatch.start_stop".to_string(), " ".to_string());
                 defaults.insert("stopwatch.cancel".to_string(), "Escape".to_string());
                 defaults.insert("penalty.dnf".to_string(), "3".to_string());
+                defaults.insert("penalty.increase".to_string(), "2".to_string());
                 defaults.insert("penalty.normal".to_string(), "1".to_string());
                 defaults
             });
@@ -531,6 +532,10 @@ impl cosmic::Application for AppModel {
                     && self.timer.status == Status::Stopped
                 {
                     self.set_last_solve_penalty(0);
+                } else if self.is_bound_key("penalty.increase", &key)
+                    && self.timer.status == Status::Stopped
+                {
+                    self.increase_last_solve_penalty();
                 } else if self.is_bound_key("stopwatch.start_stop", &key) {
                     self.space_pressed = true;
                     if self.timer.status == Status::Running {
