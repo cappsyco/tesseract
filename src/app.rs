@@ -102,10 +102,10 @@ impl cosmic::Application for AppModel {
             .get::<HashMap<String, String>>("keybinds")
             .unwrap_or_else(|_| {
                 let mut defaults = HashMap::new();
-                defaults.insert("start_stop".to_string(), " ".to_string());
-                defaults.insert("cancel".to_string(), "Escape".to_string());
-                defaults.insert("dnf".to_string(), "3".to_string());
-                defaults.insert("normal".to_string(), "1".to_string());
+                defaults.insert("stopwatch.start_stop".to_string(), " ".to_string());
+                defaults.insert("stopwatch.cancel".to_string(), "Escape".to_string());
+                defaults.insert("penalty.dnf".to_string(), "3".to_string());
+                defaults.insert("penalty.normal".to_string(), "1".to_string());
                 defaults
             });
 
@@ -521,14 +521,17 @@ impl cosmic::Application for AppModel {
                 self.timer.time = self.stopwatch.elapsed().as_millis() as u32;
             }
             Message::KeyPressed(key) => {
-                if self.is_bound_key("cancel", &key) {
+                if self.is_bound_key("stopwatch.cancel", &key) {
                     self.cancel_timer();
-                } else if self.is_bound_key("dnf", &key) && self.timer.status == Status::Stopped {
+                } else if self.is_bound_key("penalty.dnf", &key)
+                    && self.timer.status == Status::Stopped
+                {
                     self.set_last_solve_penalty(-1);
-                } else if self.is_bound_key("normal", &key) && self.timer.status == Status::Stopped
+                } else if self.is_bound_key("penalty.normal", &key)
+                    && self.timer.status == Status::Stopped
                 {
                     self.set_last_solve_penalty(0);
-                } else if self.is_bound_key("start_stop", &key) {
+                } else if self.is_bound_key("stopwatch.start_stop", &key) {
                     self.space_pressed = true;
                     if self.timer.status == Status::Running {
                         self.timer.time = self.stopwatch.elapsed().as_millis() as u32;
@@ -548,7 +551,7 @@ impl cosmic::Application for AppModel {
                 }
             }
             Message::KeyReleased(key) => {
-                if self.is_bound_key("start_stop", &key) {
+                if self.is_bound_key("stopwatch.start_stop", &key) {
                     self.space_pressed = false;
                     if self.timer.status == Status::Ready {
                         self.timer.time = 0;

@@ -59,10 +59,10 @@ Customizable in `~/.config/cosmic/uk.co.cappsy.Tesseract/v1/keybinds`
 
 ```ron
 {
-    "start_stop": " ",
-    "cancel": "Escape",
-    "dnf": "3",
-    "normal": "1",
+    "stopwatch.start_stop": " ",
+    "stopwatch.cancel": "Escape",
+    "penalty.dnf": "3",
+    "penalty.normal": "1",
 }
 ```
 
