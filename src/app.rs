@@ -391,7 +391,7 @@ impl cosmic::Application for AppModel {
                                     .size(22)
                                     .align_x(Alignment::Center)
                                     .class(cosmic::theme::style::Text::Color(
-                                        if solve.time() == "DNF" {
+                                        if solve.penalty_ms < 0 {
                                             active_theme.cosmic().control_6().into()
                                         } else {
                                             active_theme.cosmic().on_bg_color().into()
