@@ -393,6 +393,8 @@ impl cosmic::Application for AppModel {
                                     .class(cosmic::theme::style::Text::Color(
                                         if solve.penalty_ms < 0 {
                                             active_theme.cosmic().control_6().into()
+                                        } else if solve.penalty_ms > 0 {
+                                            active_theme.cosmic().destructive_color().into()
                                         } else {
                                             active_theme.cosmic().on_bg_color().into()
                                         },

@@ -16,7 +16,18 @@ impl Solve {
         if self.penalty_ms < 0 {
             "DNF".to_string()
         } else {
-            crate::timer::format_from_ms((self.time_ms + self.penalty_ms.max(0)) as u32)
+            // `ft` is the final time: the solve time with the penalty already added.
+            let ft = crate::timer::format_from_ms((self.time_ms + self.penalty_ms.max(0)) as u32);
+            if self.penalty_ms > 0 {
+                format!("{ft}+")
+            } else {
+                ft
+            }
+            // The "+" marks a penalized time without relying on color alone,
+            // but "+" doesn't say how much was added.
+            // TODO: Add `st` (solve time) and `pt` (penalty time, normalized to
+            // seconds) and offer formats like `{ft} (+{pt})` and `{ft} ({st}+{pt})`,
+            // e.g., `14.52 (+2)` and `14.52 (12.52+2)`.
         }
     }
 }
