@@ -254,7 +254,13 @@ impl cosmic::Application for AppModel {
 
         // Cube picker
         page_content = page_content
-            .push(tab_bar::horizontal(&self.cube_tabs).on_activate(Message::CubeUpdate))
+            .push(
+                tab_bar::horizontal(&self.cube_tabs)
+                    .on_activate(Message::CubeUpdate)
+                    .button_alignment(Alignment::Center)
+                    .font_size(16.),
+            )
+            .push(Space::new().height(active_theme.cosmic().space_s()))
             .push(
                 widget::row([])
                     .align_y(Alignment::Center)
