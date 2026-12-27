@@ -260,20 +260,26 @@ impl cosmic::Application for AppModel {
                     .button_alignment(Alignment::Center)
                     .font_size(16.),
             )
-            .push(Space::new().height(active_theme.cosmic().space_s()))
+            .push(Space::new().height(padding))
             .push(
                 widget::row([])
-                    .align_y(Alignment::Center)
                     .push(
                         container(widget::text::text(self.current_scramble.join(" ")).size(28))
                             .width(Length::Fill)
                             .center_x(Length::Fill),
                     )
                     .push(
-                        widget::button::icon(
-                            widget::icon::from_name("view-refresh-symbolic").size(100),
+                        container(
+                            widget::button::icon(widget::icon::from_name("view-refresh-symbolic"))
+                                .medium()
+                                .on_press(Message::Rescramble),
                         )
-                        .on_press(Message::Rescramble),
+                        .padding([
+                            0,
+                            0,
+                            0,
+                            active_theme.cosmic().space_s(),
+                        ]),
                     ),
             );
 
