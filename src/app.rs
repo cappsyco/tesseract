@@ -9,7 +9,8 @@ use cosmic::cosmic_config::{Config, ConfigGet, ConfigSet};
 use cosmic::iced::{self, Alignment, Border, Event, Length, Subscription, event, keyboard, time};
 use cosmic::prelude::*;
 use cosmic::widget::{
-    self, Space, about, about::About, container, dropdown, menu, nav_bar, scrollable, settings,
+    self, Space, about, about::About, container, dropdown, menu, nav_bar, scrollable,
+    segmented_button, settings, tab_bar,
 };
 use cube_scrambler::generate_scramble;
 use hrsw::Stopwatch;
@@ -38,8 +39,7 @@ pub struct AppModel {
     space_pressed: bool,
     keybinds: HashMap<String, String>,
     current_cube: Cube,
-    cube_options: Vec<Cube>,
-    cube_options_labels: Vec<String>,
+    cube_tabs: segmented_button::Model<segmented_button::SingleSelect>,
     current_scramble: Vec<String>,
     timer: Timer,
     records: Records,
@@ -65,7 +65,7 @@ pub enum Message {
     KeyReleased(String),
     SpaceHeld,
     OpenUrl(String),
-    CubeUpdate(usize),
+    CubeUpdate(segmented_button::Entity),
     DialogCancel,
     DialogRemoveAllSolves,
     DialogRemoveSolve(i64),
@@ -115,7 +115,7 @@ impl cosmic::Application for AppModel {
             .ok()
             .and_then(|id| Cube::from_id(&id))
             .unwrap_or_default();
-        let cube_options = vec![
+        let cube_options = [
             Cube::Two,
             Cube::Three,
             Cube::Four,
@@ -123,7 +123,21 @@ impl cosmic::Application for AppModel {
             Cube::Six,
             Cube::Seven,
         ];
-        let cube_options_labels: Vec<String> = cube_options.iter().map(|t| t.as_string()).collect();
+        let mut cube_tabs = segmented_button::Model::builder();
+        for cube in cube_options {
+            cube_tabs = cube_tabs.insert(|b| b.text(cube.as_string()).data(cube));
+        }
+        let mut cube_tabs = cube_tabs.build();
+        // activate the tab belonging to the persisted cube
+        for position in 0..u16::MAX {
+            let Some(entity) = cube_tabs.entity_at(position) else {
+                break;
+            };
+            if cube_tabs.data::<Cube>(entity) == Some(&current_cube) {
+                cube_tabs.activate(entity);
+                break;
+            }
+        }
 
         // open the solves database
         let data_dir = directories::ProjectDirs::from("uk.co", "cappsy", "Tesseract-timer")
@@ -145,8 +159,7 @@ impl cosmic::Application for AppModel {
             state,
             dialog_pages: VecDeque::new(),
             current_cube: current_cube.clone(),
-            cube_options,
-            cube_options_labels,
+            cube_tabs,
             current_scramble: generate_scramble(None, Some(current_cube.as_string()))
                 .unwrap_or_default(),
             timer: Timer::default(),
@@ -239,35 +252,36 @@ impl cosmic::Application for AppModel {
             .width(Length::Fill)
             .align_x(Alignment::Center);
 
-        // Cube header
-        // TODO: Make this fancier. Maybe an icon and integration with the picker
-        page_content = page_content.push(widget::text::title1(self.current_cube.as_string()));
-
         // Cube picker
-        let selected_cube = self
-            .cube_options
-            .iter()
-            .position(|r| *r == self.current_cube)
-            .unwrap_or(1);
-
         page_content = page_content
             .push(
-                widget::row([])
-                    .push(dropdown(
-                        &self.cube_options_labels,
-                        Some(selected_cube),
-                        move |value| Message::CubeUpdate(value),
-                    ))
-                    .push(
-                        widget::button::icon(
-                            widget::icon::from_name("view-refresh-symbolic").size(100),
-                        )
-                        .on_press(Message::Rescramble),
-                    ),
+                tab_bar::horizontal(&self.cube_tabs)
+                    .on_activate(Message::CubeUpdate)
+                    .button_alignment(Alignment::Center)
+                    .font_size(16.),
             )
-            .push(container(
-                widget::text::text(self.current_scramble.join(" ")).size(28),
-            ));
+            .push(Space::new().height(padding))
+            .push(
+                widget::row([])
+                    .push(
+                        container(widget::text::text(self.current_scramble.join(" ")).size(28))
+                            .width(Length::Fill)
+                            .center_x(Length::Fill),
+                    )
+                    .push(
+                        container(
+                            widget::button::icon(widget::icon::from_name("view-refresh-symbolic"))
+                                .icon_size(24)
+                                .on_press(Message::Rescramble),
+                        )
+                        .padding([
+                            0,
+                            0,
+                            0,
+                            active_theme.cosmic().space_s(),
+                        ]),
+                    ),
+            );
 
         // Timer
         let mut timer_text = widget::text::text(self.timer.display())
@@ -560,8 +574,16 @@ impl cosmic::Application for AppModel {
                 self.timer_font = TimerFont::ALL[index];
                 let _ = self.config.set("timer_font", &self.timer_font);
             }
-            Message::CubeUpdate(uid) => {
-                self.current_cube = self.cube_options[uid].clone();
+            Message::CubeUpdate(id) => {
+                let Some(cube) = self.cube_tabs.data::<Cube>(id).cloned() else {
+                    return Task::none();
+                };
+                self.cube_tabs.activate(id);
+                if cube == self.current_cube {
+                    // re-clicking the active tab should not discard the current scramble
+                    return Task::none();
+                }
+                self.current_cube = cube;
                 let _ = self
                     .state
                     .set("current_cube", self.current_cube.config_key());
