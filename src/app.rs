@@ -271,7 +271,7 @@ impl cosmic::Application for AppModel {
                     .push(
                         container(
                             widget::button::icon(widget::icon::from_name("view-refresh-symbolic"))
-                                .medium()
+                                .icon_size(24)
                                 .on_press(Message::Rescramble),
                         )
                         .padding([
