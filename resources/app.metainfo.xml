@@ -36,27 +36,10 @@
     </ul>
   </description>
   <icon type="stock">uk.co.cappsy.Tesseract</icon>
-  <!-- Brand colors: complementary teal, chosen against the red icon field for
-       banner contrast (Flathub: colors must differ from the icon; dark variant
-       is a darker, more muted version of the light one). -->
   <branding>
     <color type="primary" scheme_preference="light">#8cd4c0</color>
     <color type="primary" scheme_preference="dark">#1d5c50</color>
   </branding>
-  <!--
-    Flathub screenshot guidelines:
-    - Native window captures straight from the screenshot tool: no cropping,
-      compositing or promotional graphics (merge.sh was retired for this reason).
-    - Keep the rounded corners and transparent background; do not trim or edit.
-    - Window at most 1000x700 logical pixels, not maximized, default settings.
-    - Neither COSMIC nor GNOME window captures include a compositor shadow
-      (shadows in GNOME listings are drawn by GTK apps into their own buffers).
-      If Flathub's shadow check fails on re-review, take the shots in a KDE
-      session with Spectacle ("Include window titlebar and borders"), which
-      does bake in kwin's shadow.
-    - Once the new screenshots are committed and the release is tagged, point
-      the image URLs at the tag (e.g. refs/tags/v0.3.4) instead of the branch.
-  -->
   <screenshots>
     <screenshot type="default">
       <image>https://raw.githubusercontent.com/cappsyco/tesseract/main/resources/screenshots/screenshot.png</image>
