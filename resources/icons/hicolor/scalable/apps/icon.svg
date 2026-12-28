@@ -1,288 +1,46 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg
-   viewBox="0 0 128 128"
-   width="512"
-   height="512"
-   version="1.1"
-   id="svg24"
-   sodipodi:docname="tesseract.svg"
-   inkscape:version="1.4.3 (0d15f75, 2025-12-25)"
-   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
-   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
-   xmlns="http://www.w3.org/2000/svg"
-   xmlns:svg="http://www.w3.org/2000/svg">
-  <sodipodi:namedview
-     id="namedview24"
-     pagecolor="#ffffff"
-     bordercolor="#000000"
-     borderopacity="0.25"
-     inkscape:showpageshadow="2"
-     inkscape:pageopacity="0.0"
-     inkscape:pagecheckerboard="0"
-     inkscape:deskcolor="#d1d1d1"
-     inkscape:zoom="0.69654486"
-     inkscape:cx="358.91443"
-     inkscape:cy="366.09272"
-     inkscape:window-width="1158"
-     inkscape:window-height="839"
-     inkscape:window-x="647"
-     inkscape:window-y="87"
-     inkscape:window-maximized="0"
-     inkscape:current-layer="svg24" />
-  <defs
-     id="defs15">
-    <linearGradient
-       id="bgGrad"
-       x1="0%"
-       y1="0%"
-       x2="0%"
-       y2="100%">
-      <stop
-         offset="0%"
-         stop-color="#2a2a32"
-         id="stop1" />
-      <stop
-         offset="100%"
-         stop-color="#18181d"
-         id="stop2" />
-    </linearGradient>
-    <linearGradient
-       id="redGrad"
-       x1="0%"
-       y1="0%"
-       x2="0%"
-       y2="100%">
-      <stop
-         offset="0%"
-         stop-color="#ff1a1a"
-         id="stop3" />
-      <stop
-         offset="100%"
-         stop-color="#cc0000"
-         id="stop4" />
-    </linearGradient>
-    <linearGradient
-       id="greenIndent"
-       x1="0%"
-       y1="0%"
-       x2="0%"
-       y2="100%">
-      <stop
-         offset="0%"
-         stop-color="#698f73"
-         id="stop5" />
-      <stop
-         offset="100%"
-         stop-color="#8cbe99"
-         id="stop6" />
-    </linearGradient>
-    <linearGradient
-       id="yellowIndent"
-       x1="0%"
-       y1="0%"
-       x2="0%"
-       y2="100%">
-      <stop
-         offset="0%"
-         stop-color="#b8a86c"
-         id="stop7" />
-      <stop
-         offset="100%"
-         stop-color="#e6d288"
-         id="stop8" />
-    </linearGradient>
-    <linearGradient
-       id="blueIndent"
-       x1="0%"
-       y1="0%"
-       x2="0%"
-       y2="100%">
-      <stop
-         offset="0%"
-         stop-color="#677aa6"
-         id="stop9" />
-      <stop
-         offset="100%"
-         stop-color="#88a1db"
-         id="stop10" />
-    </linearGradient>
-    <linearGradient
-       id="orangeIndent"
-       x1="0%"
-       y1="0%"
-       x2="0%"
-       y2="100%">
-      <stop
-         offset="0%"
-         stop-color="#b08466"
-         id="stop11" />
-      <stop
-         offset="100%"
-         stop-color="#d9a27e"
-         id="stop12" />
-    </linearGradient>
-    <filter
-       id="shadow"
-       x="-0.13846154"
-       y="-0.13846154"
-       width="1.2769231"
-       height="1.3538462">
-      <feGaussianBlur
-         in="SourceAlpha"
-         stdDeviation="1.5"
-         result="blur"
-         id="feGaussianBlur12" />
-      <feOffset
-         dx="0"
-         dy="2"
-         result="offsetBlur"
-         id="feOffset12" />
-      <feFlood
-         flood-color="black"
-         flood-opacity="0.5"
-         result="shadowColor"
-         id="feFlood12" />
-      <feComposite
-         in="shadowColor"
-         in2="offsetBlur"
-         operator="in"
-         result="shadow"
-         id="feComposite12" />
-      <feMerge
-         id="feMerge13">
-        <feMergeNode
-           in="shadow"
-           id="feMergeNode12" />
-        <feMergeNode
-           in="SourceGraphic"
-           id="feMergeNode13" />
-      </feMerge>
-    </filter>
-    <filter
-       id="insetShadow"
-       x="-0.13846154"
-       y="-0.13846154"
-       width="1.2769231"
-       height="1.3538462">
-      <feOffset
-         dx="0"
-         dy="2"
-         id="feOffset13" />
-      <feGaussianBlur
-         stdDeviation="1.5"
-         result="offset-blur"
-         id="feGaussianBlur13" />
-      <feComposite
-         operator="out"
-         in="SourceGraphic"
-         in2="offset-blur"
-         result="inverse"
-         id="feComposite13" />
-      <feFlood
-         flood-color="black"
-         flood-opacity="0.6"
-         result="color"
-         id="feFlood13" />
-      <feComposite
-         operator="in"
-         in="color"
-         in2="inverse"
-         result="shadow"
-         id="feComposite14" />
-      <feComposite
-         operator="over"
-         in="shadow"
-         in2="SourceGraphic"
-         id="feComposite15" />
-    </filter>
-  </defs>
-  <rect
-     x="8"
-     y="8"
-     width="112"
-     height="112"
-     rx="10"
-     fill="url(#bgGrad)"
-     id="rect15" />
-  <rect
-     x="18"
-     y="18"
-     width="26"
-     height="26"
-     rx="6"
-     fill="url(#redGrad)"
-     filter="url(#shadow)"
-     id="rect16" />
-  <rect
-     x="51"
-     y="18"
-     width="26"
-     height="26"
-     rx="6"
-     fill="url(#redGrad)"
-     filter="url(#shadow)"
-     id="rect17" />
-  <rect
-     x="84"
-     y="18"
-     width="26"
-     height="26"
-     rx="6"
-     fill="url(#redGrad)"
-     filter="url(#shadow)"
-     id="rect18" />
-  <rect
-     x="18"
-     y="51"
-     width="26"
-     height="26"
-     rx="6"
-     fill="url(#greenIndent)"
-     filter="url(#insetShadow)"
-     id="rect19" />
-  <rect
-     x="51"
-     y="51"
-     width="26"
-     height="26"
-     rx="6"
-     fill="url(#redGrad)"
-     filter="url(#shadow)"
-     id="rect20" />
-  <rect
-     x="84"
-     y="51"
-     width="26"
-     height="26"
-     rx="6"
-     fill="url(#yellowIndent)"
-     filter="url(#insetShadow)"
-     id="rect21" />
-  <rect
-     x="18"
-     y="84"
-     width="26"
-     height="26"
-     rx="6"
-     fill="url(#blueIndent)"
-     filter="url(#insetShadow)"
-     id="rect22" />
-  <rect
-     x="51"
-     y="84"
-     width="26"
-     height="26"
-     rx="6"
-     fill="url(#redGrad)"
-     filter="url(#shadow)"
-     id="rect23" />
-  <rect
-     x="84"
-     y="84"
-     width="26"
-     height="26"
-     rx="6"
-     fill="url(#orangeIndent)"
-     filter="url(#insetShadow)"
-     id="rect24" />
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!--
+    Tesseract app icon
+
+    Drawn for the Flathub icon grid: base square 102x102 at (13,13) on the 128px
+    canvas (grid guide = 103x103, 80.5% of canvas width). Flat colors only, no
+    gradients or baked-in shadows, per the Flathub quality guidelines.
+    (Note: keep this comment inside the <svg> element; a comment before the
+    root element breaks flatpak's icon validator.)
+
+    Motif: a true isometric tesseract (height/width 1.155, silhouette a regular
+    hexagon) with a corner cubie at its center — yellow top, green left, orange
+    right; a sticker combination that exists on a real cube.
+    The motif is centered on the field's center (64,64).
+  -->
+  <!-- field -->
+  <rect x="13" y="13" width="102" height="102" rx="8" fill="#e01b24"/>
+  <!-- 4th-dimension connectors -->
+  <g stroke="#ffffff" stroke-width="3" stroke-linecap="round">
+    <line x1="64" y1="26" x2="64" y2="46.1"/>
+    <line x1="31.1" y1="45" x2="48.5" y2="55.1"/>
+    <line x1="96.9" y1="45" x2="79.5" y2="55.1"/>
+    <line x1="31.1" y1="83" x2="48.5" y2="72.9"/>
+    <line x1="96.9" y1="83" x2="79.5" y2="72.9"/>
+    <line x1="64" y1="102" x2="64" y2="81.9"/>
+  </g>
+  <!-- corner cubie -->
+  <g stroke="#e01b24" stroke-width="2.4" stroke-linejoin="round">
+    <polygon points="64,46.1 48.5,55.1 64,64 79.5,55.1" fill="#f8e45c"/>
+    <polygon points="48.5,55.1 48.5,72.9 64,81.9 64,64" fill="#33d17a"/>
+    <polygon points="64,64 79.5,55.1 79.5,72.9 64,81.9" fill="#ff7800"/>
+  </g>
+  <!-- wireframe cell -->
+  <g stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="64" y1="26" x2="31.1" y2="45"/>
+    <line x1="64" y1="26" x2="96.9" y2="45"/>
+    <line x1="31.1" y1="45" x2="64" y2="64"/>
+    <line x1="96.9" y1="45" x2="64" y2="64"/>
+    <line x1="31.1" y1="45" x2="31.1" y2="83"/>
+    <line x1="64" y1="64" x2="64" y2="102"/>
+    <line x1="96.9" y1="45" x2="96.9" y2="83"/>
+    <line x1="31.1" y1="83" x2="64" y2="102"/>
+    <line x1="96.9" y1="83" x2="64" y2="102"/>
+  </g>
 </svg>

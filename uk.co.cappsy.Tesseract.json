@@ -29,6 +29,7 @@
         "cargo --offline fetch --manifest-path Cargo.toml --verbose",
         "cargo --offline build --release --verbose",
         "install -Dm755 ./target/release/tesseract -t /app/bin",
+        "ln -s tesseract /app/bin/tesseract-timer",
         "install -Dm644 ./resources/app.desktop /app/share/applications/uk.co.cappsy.Tesseract.desktop",
         "install -Dm644 ./resources/app.metainfo.xml /app/share/metainfo/uk.co.cappsy.Tesseract.metainfo.xml",
         "install -Dm644 ./resources/icons/hicolor/scalable/apps/icon.svg /app/share/icons/hicolor/scalable/apps/uk.co.cappsy.Tesseract.svg"
