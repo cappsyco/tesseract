@@ -12,34 +12,35 @@
     Motif: a true isometric tesseract (height/width 1.155, silhouette a regular
     hexagon) with a corner cubie at its center — yellow top, green left, orange
     right; a sticker combination that exists on a real cube.
+    The motif is centered on the field's center (64,64).
   -->
   <!-- field -->
   <rect x="13" y="13" width="102" height="102" rx="8" fill="#e01b24"/>
   <!-- 4th-dimension connectors -->
   <g stroke="#ffffff" stroke-width="3" stroke-linecap="round">
-    <line x1="64" y1="25" x2="64" y2="45.1"/>
-    <line x1="31.1" y1="44" x2="48.5" y2="54.1"/>
-    <line x1="96.9" y1="44" x2="79.5" y2="54.1"/>
-    <line x1="31.1" y1="82" x2="48.5" y2="71.9"/>
-    <line x1="96.9" y1="82" x2="79.5" y2="71.9"/>
-    <line x1="64" y1="101" x2="64" y2="80.9"/>
+    <line x1="64" y1="26" x2="64" y2="46.1"/>
+    <line x1="31.1" y1="45" x2="48.5" y2="55.1"/>
+    <line x1="96.9" y1="45" x2="79.5" y2="55.1"/>
+    <line x1="31.1" y1="83" x2="48.5" y2="72.9"/>
+    <line x1="96.9" y1="83" x2="79.5" y2="72.9"/>
+    <line x1="64" y1="102" x2="64" y2="81.9"/>
   </g>
   <!-- corner cubie -->
   <g stroke="#e01b24" stroke-width="2.4" stroke-linejoin="round">
-    <polygon points="64,45.1 48.5,54.1 64,63 79.5,54.1" fill="#f8e45c"/>
-    <polygon points="48.5,54.1 48.5,71.9 64,80.9 64,63" fill="#33d17a"/>
-    <polygon points="64,63 79.5,54.1 79.5,71.9 64,80.9" fill="#ff7800"/>
+    <polygon points="64,46.1 48.5,55.1 64,64 79.5,55.1" fill="#f8e45c"/>
+    <polygon points="48.5,55.1 48.5,72.9 64,81.9 64,64" fill="#33d17a"/>
+    <polygon points="64,64 79.5,55.1 79.5,72.9 64,81.9" fill="#ff7800"/>
   </g>
   <!-- wireframe cell -->
   <g stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <line x1="64" y1="25" x2="31.1" y2="44"/>
-    <line x1="64" y1="25" x2="96.9" y2="44"/>
-    <line x1="31.1" y1="44" x2="64" y2="63"/>
-    <line x1="96.9" y1="44" x2="64" y2="63"/>
-    <line x1="31.1" y1="44" x2="31.1" y2="82"/>
-    <line x1="64" y1="63" x2="64" y2="101"/>
-    <line x1="96.9" y1="44" x2="96.9" y2="82"/>
-    <line x1="31.1" y1="82" x2="64" y2="101"/>
-    <line x1="96.9" y1="82" x2="64" y2="101"/>
+    <line x1="64" y1="26" x2="31.1" y2="45"/>
+    <line x1="64" y1="26" x2="96.9" y2="45"/>
+    <line x1="31.1" y1="45" x2="64" y2="64"/>
+    <line x1="96.9" y1="45" x2="64" y2="64"/>
+    <line x1="31.1" y1="45" x2="31.1" y2="83"/>
+    <line x1="64" y1="64" x2="64" y2="102"/>
+    <line x1="96.9" y1="45" x2="96.9" y2="83"/>
+    <line x1="31.1" y1="83" x2="64" y2="102"/>
+    <line x1="96.9" y1="83" x2="64" y2="102"/>
   </g>
 </svg>
