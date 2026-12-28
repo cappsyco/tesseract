@@ -102,10 +102,11 @@ impl cosmic::Application for AppModel {
             .get::<HashMap<String, String>>("keybinds")
             .unwrap_or_else(|_| {
                 let mut defaults = HashMap::new();
-                defaults.insert("start_stop".to_string(), " ".to_string());
-                defaults.insert("cancel".to_string(), "Escape".to_string());
-                defaults.insert("dnf".to_string(), "3".to_string());
-                defaults.insert("normal".to_string(), "1".to_string());
+                defaults.insert("stopwatch.start_stop".to_string(), " ".to_string());
+                defaults.insert("stopwatch.cancel".to_string(), "Escape".to_string());
+                defaults.insert("penalty.dnf".to_string(), "3".to_string());
+                defaults.insert("penalty.increase".to_string(), "2".to_string());
+                defaults.insert("penalty.normal".to_string(), "1".to_string());
                 defaults
             });
 
@@ -390,8 +391,10 @@ impl cosmic::Application for AppModel {
                                     .size(22)
                                     .align_x(Alignment::Center)
                                     .class(cosmic::theme::style::Text::Color(
-                                        if solve.time() == "DNF" {
+                                        if solve.penalty_ms < 0 {
                                             active_theme.cosmic().control_6().into()
+                                        } else if solve.penalty_ms > 0 {
+                                            active_theme.cosmic().destructive_color().into()
                                         } else {
                                             active_theme.cosmic().on_bg_color().into()
                                         },
@@ -521,14 +524,21 @@ impl cosmic::Application for AppModel {
                 self.timer.time = self.stopwatch.elapsed().as_millis() as u32;
             }
             Message::KeyPressed(key) => {
-                if self.is_bound_key("cancel", &key) {
+                if self.is_bound_key("stopwatch.cancel", &key) {
                     self.cancel_timer();
-                } else if self.is_bound_key("dnf", &key) && self.timer.status == Status::Stopped {
+                } else if self.is_bound_key("penalty.dnf", &key)
+                    && self.timer.status == Status::Stopped
+                {
                     self.set_last_solve_penalty(-1);
-                } else if self.is_bound_key("normal", &key) && self.timer.status == Status::Stopped
+                } else if self.is_bound_key("penalty.normal", &key)
+                    && self.timer.status == Status::Stopped
                 {
                     self.set_last_solve_penalty(0);
-                } else if self.is_bound_key("start_stop", &key) {
+                } else if self.is_bound_key("penalty.increase", &key)
+                    && self.timer.status == Status::Stopped
+                {
+                    self.increase_last_solve_penalty();
+                } else if self.is_bound_key("stopwatch.start_stop", &key) {
                     self.space_pressed = true;
                     if self.timer.status == Status::Running {
                         self.timer.time = self.stopwatch.elapsed().as_millis() as u32;
@@ -548,7 +558,7 @@ impl cosmic::Application for AppModel {
                 }
             }
             Message::KeyReleased(key) => {
-                if self.is_bound_key("start_stop", &key) {
+                if self.is_bound_key("stopwatch.start_stop", &key) {
                     self.space_pressed = false;
                     if self.timer.status == Status::Ready {
                         self.timer.time = 0;
@@ -618,6 +628,8 @@ impl cosmic::Application for AppModel {
     }
 }
 
+const PENALTY_STEP_MS: i64 = 2000;
+
 impl AppModel {
     pub fn update_title(&mut self) -> Task<cosmic::Action<Message>> {
         let mut window_title = fl!("app-title");
@@ -660,6 +672,7 @@ impl AppModel {
     fn refresh_stats(&mut self) {
         let event_id = self.current_cube.config_key();
         self.solves = self.records.latest(event_id, 100).unwrap_or_default();
+        self.pb = self.records.personal_best(event_id).unwrap_or(None);
         self.ao5 = self
             .records
             .average(event_id, 5)
@@ -677,6 +690,20 @@ impl AppModel {
     fn set_last_solve_penalty(&mut self, penalty_ms: i64) {
         if let Some(last) = self.solves.first() {
             if let Err(err) = self.records.set_penalty(last.id, penalty_ms) {
+                tracing::error!("Failed to set penalty: {err}");
+            }
+            self.refresh_stats();
+        }
+    }
+
+    fn increase_last_solve_penalty(&mut self) {
+        if let Some(last) = self.solves.first() {
+            let next = if last.penalty_ms >= 0 {
+                last.penalty_ms + PENALTY_STEP_MS
+            } else {
+                PENALTY_STEP_MS
+            };
+            if let Err(err) = self.records.set_penalty(last.id, next) {
                 tracing::error!("Failed to set penalty: {err}");
             }
             self.refresh_stats();

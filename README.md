@@ -12,20 +12,22 @@ We're still early in the life of this app, so features are a bit thin on the gro
 - Time your solves
 - View your solving record and AO5, 12 and 100, which persists across multiple sessions
 - Delete individual solves or the whole record for that puzzle
+- Mark your last solve as DNF or add +2 penalties
 
 ### Future features
 
 In order of priority (balance between value and effort):
 
-- Comments (e.g., "PLL skip") and manual +2/DNF/DNS in your recorded solves
+- Add comments (e.g., "PLL skip") in the last recorded solve
+- Add comments and penalties in any recorded solve
 - Mean of 3 (Mo3)\*
 - Special indication when you achieve a new PB and highlight it in your record
 - UI enhancements (e.g., scramble image visualization and 'hide timer while solving' option)
 - Inspection time for current puzzles (e.g., 15sec for 3x3x3)+Automatic +2/DNF\*
 - More keybinds (e.g., 'e/E' to cycle between events and 'n'/'ctrl'+'r' to generate the next scramble)
 - WCA compliant scrambles
+  - Support for missing WCA puzzles (i.e., Megaminx, Pyraminx, Skewb, Square-1, Clock)
   - Proper support for all WCA events (e.g., dedicated entries with predefined configurations for BLD).
-- Support for missing WCA puzzles (i.e., Megaminx, Pyraminx, Skewb, Square-1, Clock)
 - Allow organising your solving into separate sessions
 - Show other additional stats in your solving record
 - Multi-phase timing
@@ -59,10 +61,11 @@ Customizable in `~/.config/cosmic/uk.co.cappsy.Tesseract/v1/keybinds`
 
 ```ron
 {
-    "start_stop": " ",
-    "cancel": "Escape",
-    "dnf": "3",
-    "normal": "1",
+    "stopwatch.start_stop": " ",
+    "stopwatch.cancel": "Escape",
+    "penalty.dnf": "3",
+    "penalty.increase": "2",
+    "penalty.normal": "1",
 }
 ```
 
