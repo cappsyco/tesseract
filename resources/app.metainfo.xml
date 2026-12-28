@@ -47,27 +47,31 @@
     Flathub screenshot guidelines:
     - Native window captures straight from the screenshot tool: no cropping,
       compositing or promotional graphics (merge.sh was retired for this reason).
-    - Keep the full transparent margin so the native shadow and rounded corners
-      survive; do not trim it.
+    - Keep the rounded corners and transparent background; do not trim or edit.
     - Window at most 1000x700 logical pixels, not maximized, default settings.
+    - Neither COSMIC nor GNOME window captures include a compositor shadow
+      (shadows in GNOME listings are drawn by GTK apps into their own buffers).
+      If Flathub's shadow check fails on re-review, take the shots in a KDE
+      session with Spectacle ("Include window titlebar and borders"), which
+      does bake in kwin's shadow.
     - Once the new screenshots are committed and the release is tagged, point
       the image URLs at the tag (e.g. refs/tags/v0.3.4) instead of the branch.
   -->
   <screenshots>
     <screenshot type="default">
       <image>https://raw.githubusercontent.com/cappsyco/tesseract/main/resources/screenshots/screenshot.png</image>
-      <caption>Main app view with scramble and timer. Hold Space to start.</caption>
-      <caption xml:lang="cs">Hlavní zobrazení aplikace se scramblem a časovačem. Podržte mezerník pro spuštění.</caption>
-    </screenshot>
-    <screenshot>
-      <image>https://raw.githubusercontent.com/cappsyco/tesseract/main/resources/screenshots/screen_dark_1.png</image>
-      <caption>Main app view with scramble, timer and solve record (default COSMIC dark mode)</caption>
-      <caption xml:lang="cs">Hlavní zobrazení aplikace se scramblem, časovačem a záznamem řešení (výchozí tmavý režim COSMIC)</caption>
+      <caption>Main app view with scramble and timer</caption>
+      <caption xml:lang="cs">Hlavní zobrazení aplikace se scramblem a časovačem</caption>
     </screenshot>
     <screenshot>
       <image>https://raw.githubusercontent.com/cappsyco/tesseract/main/resources/screenshots/screen_light_1.png</image>
-      <caption>Main app view with scramble, timer and solve record (default COSMIC light mode)</caption>
-      <caption xml:lang="cs">Hlavní zobrazení aplikace se scramblem, časovačem a záznamem řešení (výchozí světlý režim COSMIC)</caption>
+      <caption>Main app view in light mode</caption>
+      <caption xml:lang="cs">Hlavní zobrazení aplikace ve světlém režimu</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/cappsyco/tesseract/main/resources/screenshots/screen_font_1.png</image>
+      <caption>Timer with the optional seven-segment DSEG7 font</caption>
+      <caption xml:lang="cs">Časovač s volitelným sedmisegmentovým fontem DSEG7</caption>
     </screenshot>
   </screenshots>
   <url type="vcs-browser">https://github.com/cappsyco/tesseract</url>
